@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<meta name="description" content="NAVI X – deine futuristische Navigation">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>NAVI X</title>
+<style>
+:root{color-scheme:dark;--bg:#06101e;--panel:#0c1c31;--line:#193958;--blue:#18a9ff;--cyan:#54e4ff;--muted:#91a9c1;--white:#eff8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#123d66 0,transparent 55%),var(--bg);color:var(--white);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #16314c;background:#071426eF}
+.brand{font-weight:900;letter-spacing:.18em;font-size:22px}.brand span{color:var(--cyan)}.status{font-size:11px;color:#75e8b4;letter-spacing:.12em}
+main{max-width:760px;margin:auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.panel{background:linear-gradient(145deg,#10243b,#091727);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 35px #0005}
+.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:.17em;font-weight:800;margin-bottom:9px}
+.inputs{display:grid;grid-template-columns:1fr;gap:9px}input{width:100%;border:1px solid #25496b;background:#061322;color:white;padding:14px;border-radius:12px;font-size:15px;outline:none}input:focus{border-color:var(--cyan)}
+.actions{display:grid;grid-template-columns:1.2fr 1fr;gap:9px;margin-top:10px}button,.linkbtn{border:1px solid #2574a9;background:linear-gradient(135deg,#087cc5,#07518e);color:white;padding:13px 12px;border-radius:12px;font-weight:750;font-size:14px;text-align:center;text-decoration:none;cursor:pointer}button.secondary,.linkbtn.secondary{background:#10263e;border-color:#244866;color:#d7eaff}button:disabled{opacity:.45}
+#map{height:42vh;min-height:270px;border-radius:14px;border:1px solid #204565;overflow:hidden;background:#0b1a2b}
+.mapnote{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45}
+.stats{display:flex;gap:10px}.stat{flex:1;background:#061322;border:1px solid #1b3853;border-radius:12px;padding:11px}.stat b{display:block;font-size:20px}.stat small{color:var(--muted);font-size:10px;letter-spacing:.1em}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:9px}.voice{display:flex;align-items:center;justify-content:space-between;gap:10px}.voice p{margin:3px 0 0;color:var(--muted);font-size:12px}
+footer{text-align:center;color:#718ba5;font-size:10px;padding:8px 12px;line-height:1.5}
+.leaflet-container{background:#0b1a2b}.leaflet-control-attribution{font-size:9px!important}
+@media(min-width:620px){.inputs{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">NAVI <span>X</span></div><div class="status">● SYSTEM ONLINE</div></header>
+<main>
+<section class="panel">
+ <div class="eyebrow">01 / ROUTE CONTROL</div>
+ <div class="inputs">
+  <input id="destination" placeholder="Wohin soll es gehen?" autocomplete="street-address">
+  <input id="start" placeholder="Startpunkt (leer = mein Standort)">
+ </div>
+ <div class="actions"><button id="routeBtn">Route berechnen ↗</button><button class="secondary" id="locBtn">◎ Mein Standort</button></div>
+</section>
+<section class="panel">
+ <div class="eyebrow">02 / LIVE MAP</div>
+ <div id="map"></div>
+ <div class="mapnote">Kartenmaterial © OpenStreetMap-Mitwirkende. Routenberechnung über OSRM, Suche über OpenStreetMap/Nominatim. Internetverbindung erforderlich.</div>
+</section>
+<section class="panel">
+ <div class="eyebrow">03 / NAVIGATION</div>
+ <div class="stats"><div class="stat"><b id="distance">--</b><small>STRECKE</small></div><div class="stat"><b id="duration">--</b><small>FAHRZEIT</small></div></div>
+ <div class="voice" style="margin-top:12px"><div><strong>Deutsche Sprachansage</strong><p id="voiceStatus">Sprachausgabe bereit</p></div><button class="secondary" id="testVoice">Stimme testen</button></div>
+</section>
+<section class="panel">
+ <div class="eyebrow">04 / QUICK ACCESS</div>
+ <div class="shortcuts">
+  <a class="linkbtn" href="https://open.spotify.com/" target="_blank" rel="noopener">♫ Spotify öffnen</a>
+  <a class="linkbtn secondary" href="https://www.blitzer.de/" target="_blank" rel="noopener">Blitzer.de öffnen</a>
+ </div>
+ <p class="mapnote">Die Dienste werden separat geöffnet. Keine eingebettete Spotify-Steuerung und keine integrierten Blitzerwarnungen. Bitte beachte die geltenden Verkehrsregeln.</p>
+</section>
+<footer>NAVI X · Kostenlose Web-App · Keine native CarPlay-App<br>Fahre aufmerksam und bediene das Gerät nicht während der Fahrt.</footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const map=L.map('map',{zoomControl:false}).setView([51.0,10.0],6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+L.control.zoom({position:'bottomright'}).addTo(map);
+let routeLayer=null, startMarker=null, endMarker=null, currentPosition=null;
+function say(text){if(!('speechSynthesis'in window)){ $('voiceStatus').textContent='Sprachausgabe nicht verfügbar';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';const voices=speechSynthesis.getVoices();const female=voices.find(v=>v.lang.toLowerCase().startsWith('de')&&/female|anna|petra|katja|vicki/i.test(v.name));const german=voices.find(v=>v.lang.toLowerCase().startsWith('de'));if(female||german)u.voice=female||german;u.rate=.96;u.pitch=1.08;speechSynthesis.speak(u);$('voiceStatus').textContent='Deutsche Stimme aktiv (Stimme abhängig von iPhone/Safari)';}
+function geolocate(){return new Promise((resolve,reject)=>{if(!navigator.geolocation)return reject(Error('Standort wird nicht unterstützt'));navigator.geolocation.getCurrentPosition(p=>resolve([p.coords.longitude,p.coords.latitude]),reject,{enableHighAccuracy:true,timeout:12000});});}
+async function searchPlace(q){const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q);const r=await fetch(url,{headers:{'Accept-Language':'de'}});if(!r.ok)throw Error('Ortssuche gerade nicht erreichbar');const d=await r.json();if(!d.length)throw Error('Ort nicht gefunden: '+q);return [+d[0].lon,+d[0].lat];}
+async function route(){const dest=$('destination').value.trim();if(!dest){alert('Bitte gib zuerst ein Ziel ein.');return;}const btn=$('routeBtn');btn.disabled=true;btn.textContent='Suche läuft …';try{let from;if($('start').value.trim())from=await searchPlace($('start').value.trim());else if(currentPosition)from=currentPosition;else from=await geolocate();const to=await searchPlace(dest);const url='https://router.project-osrm.org/route/v1/driving/'+from.join(',')+';'+to.join(',')+'?overview=full&geometries=geojson&steps=true';const response=await fetch(url);if(!response.ok)throw Error('Routenserver nicht erreichbar');const data=await response.json();if(data.code!=='Ok'||!data.routes?.length)throw Error('Keine Route gefunden');const r=data.routes[0];if(routeLayer)map.removeLayer(routeLayer);routeLayer=L.geoJSON(r.geometry,{style:{color:'#29c9ff',weight:6,opacity:.9}}).addTo(map);if(startMarker)map.removeLayer(startMarker);if(endMarker)map.removeLayer(endMarker);startMarker=L.marker([from[1],from[0]]).addTo(map).bindPopup('Start');endMarker=L.marker([to[1],to[0]]).addTo(map).bindPopup('Ziel: '+dest);map.fitBounds(routeLayer.getBounds(),{padding:[25,25]});$('distance').textContent=(r.distance/1000).toFixed(1)+' km';$('duration').textContent=Math.round(r.duration/60)+' min';say('Die Route nach '+dest+' ist bereit. Die Strecke beträgt '+(r.distance/1000).toFixed(1)+' Kilometer.');}catch(e){alert(e.message||'Die Route konnte nicht berechnet werden.');}finally{btn.disabled=false;btn.textContent='Route berechnen ↗';}}
+$('routeBtn').addEventListener('click',route);
+$('locBtn').addEventListener('click',async()=>{try{currentPosition=await geolocate();map.setView([currentPosition[1],currentPosition[0]],15);if(startMarker)map.removeLayer(startMarker);startMarker=L.marker([currentPosition[1],currentPosition[0]]).addTo(map).bindPopup('Dein Standort').openPopup();$('start').value='Mein Standort';}catch(e){alert('Standort nicht verfügbar. Bitte erlaube Safari den Standortzugriff.');}});
+$('testVoice').addEventListener('click',()=>say('Willkommen bei NAVI X. Gute Fahrt!'));
+$('destination').addEventListener('keydown',e=>{if(e.key==='Enter')route();});
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>{};
+</script>
+</body></html>
