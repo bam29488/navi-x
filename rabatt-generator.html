@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Rabattcode Generator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f32;--line:#263650;--muted:#a8b5c8;--gold:#ffbf47;--green:#80e0b0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#243653 0,#0b1220 55%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f7f9fc;display:grid;place-items:center;padding:22px}
+main{width:min(100%,520px)}.brand{font-size:13px;letter-spacing:.18em;color:var(--gold);font-weight:800;text-align:center}.panel{margin-top:14px;background:rgba(20,31,50,.96);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 24px 80px #0007}
+h1{text-align:center;font-size:clamp(28px,7vw,38px);margin:8px 0}.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+label{display:block;color:#d9e2ef;font-size:14px;font-weight:650;margin:18px 0 8px}select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0d1728;color:white;font-size:16px}
+button{border:0;border-radius:13px;padding:15px 18px;font-size:16px;font-weight:800;cursor:pointer}.generate{width:100%;margin-top:22px;background:var(--gold);color:#182033}.generate:active,.copy:active{transform:scale(.99)}
+.result{margin-top:20px;padding:20px;border:1px dashed #58708f;border-radius:16px;background:#0d1728;text-align:center}.percent{font-size:44px;font-weight:900;color:var(--green);line-height:1.1}.code{font-size:clamp(19px,5vw,25px);font-weight:850;letter-spacing:.08em;margin:12px 0;overflow-wrap:anywhere}.copy{background:#263a57;color:white;width:100%}.hint{font-size:12px;color:var(--muted);line-height:1.5;text-align:center;margin:18px 0 0}.history{margin-top:22px}.history h2{font-size:15px;color:#d9e2ef}.history ul{padding:0;list-style:none;margin:0}.history li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.history code{color:var(--green);overflow-wrap:anywhere}.foot{text-align:center;color:#8392a8;font-size:11px;margin:16px 0 0}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">DEMO TOOL · RABATTCODE STUDIO</div>
+<section class="panel">
+<h1>🎁 Rabattcode Generator</h1>
+<p class="sub">Erstelle deinen eigenen Beispielcode</p>
+<label for="discount">Rabatt auswählen</label>
+<select id="discount"><option value="random">Zufälliger Rabatt</option><option>5</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>40</option><option>50</option><option>70</option><option>80</option></select>
+<label for="style">Code-Stil</label>
+<select id="style"><option value="classic">AMZ-DEMO-XXXXXX</option><option value="short">SAVE-XXXX</option><option value="premium">DEAL-XXXX-XXXX</option></select>
+<button class="generate" id="generate">✨ Code generieren</button>
+<div class="result" aria-live="polite">
+<div class="percent" id="percent">20 %</div>
+<div class="code" id="code">AMZ-DEMO-7KQ2PX</div>
+<button class="copy" id="copy">Code kopieren</button>
+</div>
+<div class="history"><h2>Zuletzt erstellt</h2><ul id="history"><li>Noch keine weiteren Codes erstellt.</li></ul></div>
+<p class="hint">Hinweis: Dies ist ein Demo-Generator. Die Codes sind frei erfunden und können weder bei Amazon noch bei anderen Händlern eingelöst werden. Amazon ist eine Marke ihrer jeweiligen Eigentümer. Dieses Tool ist nicht mit Amazon verbunden.</p>
+</section>
+<p class="foot">Läuft direkt im Browser. Keine Anmeldung erforderlich.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let recent=[];
+function token(n){let s='';for(let i=0;i<n;i++)s+=alphabet[Math.floor(Math.random()*alphabet.length)];return s}
+function makeCode(style){if(style==='short')return 'SAVE-'+token(4);if(style==='premium')return 'DEAL-'+token(4)+'-'+token(4);return 'AMZ-DEMO-'+token(6)}
+function generate(){const choice=$('discount').value;const pct=choice==='random'?[5,10,15,20,25,30,40,50,70,80][Math.floor(Math.random()*10)]:Number(choice);const code=makeCode($('style').value);$('percent').textContent=pct+' %';$('code').textContent=code;recent.unshift({pct,code});recent=recent.slice(0,6);$('history').innerHTML=recent.slice(1).map(x=>'<li><span>'+x.pct+' % Rabatt</span><code>'+x.code+'</code></li>').join('')||'<li>Erstelle weitere Codes für deine Liste.</li>';}
+$('generate').addEventListener('click',generate);
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('code').textContent);b.textContent='✓ Kopiert!';}catch(e){const r=document.createRange();r.selectNodeContents($('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Code markieren und kopieren';}setTimeout(()=>b.textContent='Code kopieren',1800);});
+generate();
+</script>
+</body>
+</html>
