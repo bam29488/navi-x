@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111f">
+<title>PreisAlarm | Preisfehler & Deals</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--line:#24364d;--gold:#ffc857;--muted:#a9b8cb;--green:#73e0ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#18304b 0,transparent 34%),var(--bg);color:#f4f7fb;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:28px 18px 22px;max-width:1050px;margin:auto}h1{font-size:clamp(2rem,7vw,3.5rem);margin:8px 0;color:var(--gold);letter-spacing:-.04em}.tag{color:var(--muted);max-width:650px;line-height:1.5}.eyebrow{font-size:.75rem;letter-spacing:.18em;color:var(--green);font-weight:800}
+main{max-width:1050px;margin:auto;padding:0 18px 48px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.toolbar input,.toolbar select{background:#0d1929;color:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0;flex:1}
+button,.btn{border:0;border-radius:12px;background:var(--gold);color:#17202c;font-weight:800;padding:13px 17px;text-decoration:none;cursor:pointer}
+.notice{border:1px solid #66552b;background:#2b2415;color:#f6dfa6;border-radius:14px;padding:14px;font-size:.9rem;line-height:1.45}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}.card{background:linear-gradient(160deg,#14243a,#0d1828);border:1px solid var(--line);border-radius:18px;padding:17px;display:flex;flex-direction:column;gap:10px;min-height:220px}.pill{font-size:.72rem;color:var(--green);font-weight:800;letter-spacing:.08em}.card h2{font-size:1.08rem;margin:0}.prices{display:flex;align-items:baseline;gap:9px}.price{font-size:1.8rem;font-weight:900;color:var(--gold)}.old{text-decoration:line-through;color:var(--muted)}.save{color:var(--green);font-weight:800}.card p{color:var(--muted);font-size:.88rem;margin:0;line-height:1.4}.card .btn{margin-top:auto;text-align:center}.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.foot{color:var(--muted);font-size:.8rem;margin-top:24px;line-height:1.5}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">DEALS AUS DEUTSCHLAND</div><h1>PreisAlarm ⚡</h1><p class="tag">Finde starke Rabatte und gemeldete Preisfehler aus verschiedenen Shops. Ein klarer Überblick, ohne Angebotsnebel.</p></header>
+<main>
+<div class="notice"><strong>Wichtig:</strong> Diese Seite ist zunächst eine funktionierende Angebots-Übersicht mit Beispielkarten. Sie ist noch nicht mit Live-Preisfeeds aller Shops verbunden. Beispielangebote sind ausdrücklich keine echten Preisfehler.</div>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Angebot oder Shop suchen …" aria-label="Angebot suchen">
+<select id="category" aria-label="Kategorie"><option value="alle">Alle Kategorien</option><option>Elektronik</option><option>Gaming</option><option>Haushalt</option><option>Mode</option></select>
+<select id="sort" aria-label="Sortierung"><option value="discount">Höchster Rabatt</option><option value="price">Niedrigster Preis</option></select>
+</div>
+<div id="grid" class="grid" aria-live="polite"></div>
+<p class="foot">Hinweis: Preise, Verfügbarkeit und Lieferbedingungen können sich jederzeit ändern. Vor dem Kauf immer den Endpreis im jeweiligen Shop prüfen. Händler können Bestellungen bei offensichtlichen Preisfehlern gegebenenfalls stornieren. Diese Seite ist unabhängig und steht mit den genannten Shops in keiner Verbindung.</p>
+</main>
+<script>
+const deals=[
+{title:"Kabellose Kopfhörer",shop:"Beispiel-Shop",cat:"Elektronik",price:19.99,old:79.99,discount:75,url:"https://www.idealo.de/"},
+{title:"Gaming-Maus",shop:"Beispiel-Shop",cat:"Gaming",price:14.99,old:49.99,discount:70,url:"https://www.geizhals.de/"},
+{title:"Heißluftfritteuse",shop:"Beispiel-Shop",cat:"Haushalt",price:39.99,old:99.99,discount:60,url:"https://www.idealo.de/"},
+{title:"Sneaker-Angebot",shop:"Beispiel-Shop",cat:"Mode",price:29.99,old:69.99,discount:57,url:"https://www.google.com/shopping"}
+];
+const grid=document.getElementById('grid'),search=document.getElementById('search'),category=document.getElementById('category'),sort=document.getElementById('sort');
+function render(){let q=search.value.toLowerCase();let list=deals.filter(d=>(category.value==='alle'||d.cat===category.value)&&(d.title+' '+d.shop+' '+d.cat).toLowerCase().includes(q));list.sort((a,b)=>sort.value==='price'?a.price-b.price:b.discount-a.discount);grid.innerHTML='';if(!list.length){grid.innerHTML='<div class="empty">Keine passenden Angebote gefunden.</div>';return}for(const d of list){let el=document.createElement('article');el.className='card';el.innerHTML='<div class="pill">BEISPIELANGEBOT · '+d.cat.toUpperCase()+'</div><h2></h2><p></p><div class="prices"><span class="price"></span><span class="old"></span></div><div class="save"></div><a class="btn" target="_blank" rel="noopener" href="'+d.url+'">Shop / Preisvergleich öffnen ↗</a>';el.querySelector('h2').textContent=d.title;el.querySelector('p').textContent='Shop: '+d.shop;el.querySelector('.price').textContent=d.price.toFixed(2).replace('.',',')+' €';el.querySelector('.old').textContent=d.old.toFixed(2).replace('.',',')+' €';el.querySelector('.save').textContent='−'+d.discount+' % (Beispiel)';grid.appendChild(el)}}
+[search,category,sort].forEach(x=>x.addEventListener('input',render));render();
+</script>
+</body></html>
