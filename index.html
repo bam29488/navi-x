@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NAVI X">
+<link rel="apple-touch-icon" href="./icon.svg">
 <meta name="description" content="NAVI X – deine futuristische Navigation">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -29,7 +33,7 @@ footer{text-align:center;color:#718ba5;font-size:10px;padding:8px 12px;line-heig
 </style>
 </head>
 <body>
-<header><div class="brand">NAVI <span>X</span></div><div class="status">● SYSTEM ONLINE</div></header>
+<header><div class="brand">NAVI <span>X</span></div><div style="display:flex;align-items:center;gap:10px"><button class="secondary" id="homeBtn" style="padding:9px 11px;font-size:12px">＋ Startbildschirm</button><div class="status">● SYSTEM ONLINE</div></div></header>
 <main>
 <section class="panel">
  <div class="eyebrow">01 / ROUTE CONTROL</div>
@@ -85,6 +89,7 @@ function geolocate(){return new Promise((resolve,reject)=>{if(!navigator.geoloca
 async function searchPlace(q){const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q);const r=await fetch(url,{headers:{'Accept-Language':'de'}});if(!r.ok)throw Error('Ortssuche gerade nicht erreichbar');const d=await r.json();if(!d.length)throw Error('Ort nicht gefunden: '+q);return [+d[0].lon,+d[0].lat];}
 async function route(){const dest=$('destination').value.trim();if(!dest){alert('Bitte gib zuerst ein Ziel ein.');return;}const btn=$('routeBtn');btn.disabled=true;btn.textContent='Suche läuft …';try{let from;if($('start').value.trim() && $('start').value.trim()!=='Mein Standort')from=await searchPlace($('start').value.trim());else if(currentPosition)from=currentPosition;else from=await geolocate();const to=await searchPlace(dest);const url='https://router.project-osrm.org/route/v1/driving/'+from.join(',')+';'+to.join(',')+'?overview=full&geometries=geojson&steps=true';const response=await fetch(url);if(!response.ok)throw Error('Routenserver nicht erreichbar');const data=await response.json();if(data.code!=='Ok'||!data.routes?.length)throw Error('Keine Route gefunden');const r=data.routes[0];const steps=(r.legs||[]).flatMap(leg=>leg.steps||[]);navSteps=steps;spokenStep=-1;renderSteps(steps);if(map.getLayer('navi-x-route-line'))map.removeLayer('navi-x-route-line');if(map.getSource('navi-x-route'))map.removeSource('navi-x-route');map.addSource('navi-x-route',{type:'geojson',data:r.geometry});map.addLayer({id:'navi-x-route-line',type:'line',source:'navi-x-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#20cfff','line-width':6,'line-opacity':0.95,'line-blur':0.2}});routeLayer=true;if(startMarker)startMarker.remove();if(endMarker)endMarker.remove();startMarker=makeMapMarker('S','route-start').setLngLat(from).addTo(map);endMarker=makeMapMarker('Z','route-end').setLngLat(to).addTo(map);const coords=r.geometry.coordinates;const bounds=coords.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(coords[0],coords[0]));map.fitBounds(bounds,{padding:35,pitch:48,duration:900});$('nextTurn').textContent=steps.length?maneuverText(steps[0]):'Route bereit';$('nextDistance').textContent='Tippe auf Navigation starten';$('distance').textContent=(r.distance/1000).toFixed(1)+' km';$('duration').textContent=Math.round(r.duration/60)+' min';say('Die Route nach '+dest+' ist bereit. Die Strecke beträgt '+(r.distance/1000).toFixed(1)+' Kilometer.');}catch(e){alert(e.message||'Die Route konnte nicht berechnet werden.');}finally{btn.disabled=false;btn.textContent='Route berechnen ↗';}}
 $('routeBtn').addEventListener('click',route);
+$('homeBtn').addEventListener('click',()=>{alert('NAVI X als Symbol auf deinen iPhone-Startbildschirm legen:\\n\\n1. Diese Seite in Safari öffnen.\\n2. Unten auf „Teilen“ tippen (Quadrat mit Pfeil nach oben).\\n3. „Zum Home-Bildschirm“ auswählen.\\n4. Oben rechts „Hinzufügen“ tippen.\\n\\nDanach liegt das NAVI-X-Symbol wie eine App auf deinem Bildschirm.');});
 $('locBtn').addEventListener('click',async()=>{try{const coords=await geolocate();currentPosition=coords;map.easeTo({center:coords,zoom:17,pitch:52,duration:700});if(userMarker)userMarker.setLngLat(coords);else userMarker=makeMapMarker('●','gps-map-marker').setLngLat(coords).addTo(map);$('start').value='Mein Standort';$('liveStatus').textContent='● Standort gefunden';}catch(e){alert('Standort nicht verfügbar. Bitte erlaube Safari den Standortzugriff.');}});
 $('startNavBtn').addEventListener('click',()=>{if(!routeLayer){alert('Bitte zuerst ein Ziel eingeben und die Route berechnen.');return;}if(!navigator.geolocation){alert('GPS wird von diesem Browser nicht unterstützt.');return;}navActive=true;followMode=true;spokenStep=-1;$('map').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>map.resize(),350);say('Navigation gestartet. Folge der Route.');$('liveStatus').textContent='● GPS wird verbunden …';gpsWatch=navigator.geolocation.watchPosition(onGPS,e=>{$('liveStatus').textContent='GPS-Fehler: '+e.message;},{enableHighAccuracy:true,maximumAge:1000,timeout:15000});});
 $('stopNavBtn').addEventListener('click',stopNavigation);
