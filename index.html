@@ -43,6 +43,7 @@ footer{text-align:center;color:#718ba5;font-size:10px;padding:8px 12px;line-heig
  <div class="map-wrap"><div id="map"></div><div class="nav-overlay"><strong id="nextTurn">Bereit zur Navigation</strong><small id="nextDistance">Ziel eingeben und Route starten</small></div><button class="follow-btn" id="followBtn" aria-label="Karte auf Standort zentrieren">◎</button></div><div class="nav-actions"><button id="startNavBtn">▶ Navigation starten</button><button class="secondary" id="stopNavBtn">■ Beenden</button></div><div class="nav-live" id="liveStatus">● GPS wartet auf Freigabe</div>
 </section>
 <section class="panel"><div class="stats"><div class="stat"><b id="distance">--</b><small>RESTSTRECKE</small></div><div class="stat"><b id="duration">--</b><small>FAHRZEIT</small></div></div><div class="voice" style="margin-top:10px"><div><strong>Sprachansage</strong><p id="voiceStatus">Bereit</p></div><button class="secondary" id="testVoice">Test</button></div></section>
+<section class="panel"><div class="eyebrow">03 / FAHRHINWEISE</div><div id="steps" class="empty-steps">Nach der Routenberechnung erscheinen hier die Abbiegehinweise.</div></section>
 <section class="panel">
  <div class="eyebrow">04 / QUICK ACCESS</div>
  <div class="shortcuts">
@@ -56,7 +57,7 @@ footer{text-align:center;color:#718ba5;font-size:10px;padding:8px 12px;line-heig
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const map=L.map('map',{zoomControl:false,preferCanvas:true}).setView([51.0,10.0],6);
+const map=L.map('map',{zoomControl:false,preferCanvas:true}).setView([20,0],2);
 L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:20,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
 L.control.zoom({position:'bottomright'}).addTo(map);
 let routeLayer=null, startMarker=null, endMarker=null, currentPosition=null, gpsWatch=null, navSteps=[], spokenStep=-1, navActive=false, followMode=true, userMarker=null;
