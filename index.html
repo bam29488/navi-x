@@ -57,18 +57,19 @@ footer{text-align:center;color:#718ba5;font-size:10px;padding:8px 12px;line-heig
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[0,20],zoom:2,pitch:48,bearing:0,antialias:true,attributionControl:false});
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[0,20],zoom:2,pitch:60,bearing:0,antialias:true,attributionControl:false});
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}), 'bottom-right');
 map.addControl(new maplibregl.AttributionControl({compact:true}), 'bottom-left');
 map.on('load',()=>{
   const layers=map.getStyle().layers||[];
   const labelLayer=layers.find(l=>l.type==='symbol'&&l.layout&&l.layout['text-field']);
-  map.addLayer({id:'navi-x-3d-buildings',source:'openmaptiles','source-layer':'building',type:'fill-extrusion',minzoom:14,paint:{
+  map.addLayer({id:'navi-x-3d-buildings',source:'openmaptiles','source-layer':'building',type:'fill-extrusion',minzoom:12,paint:{
     'fill-extrusion-color':'#163b59',
     'fill-extrusion-height':['coalesce',['get','render_height'],['*',['coalesce',['get','height'],9],1]],
     'fill-extrusion-base':['coalesce',['get','render_min_height'],['get','min_height'],0],
     'fill-extrusion-opacity':0.88
   }},labelLayer?labelLayer.id:undefined);
+  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{map.easeTo({center:[pos.coords.longitude,pos.coords.latitude],zoom:15.5,pitch:60,bearing:0,duration:1200});},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});}
 });
 map.on('error',e=>{console.warn('NAVI X map error',e.error||e);});
 let routeLayer=null, startMarker=null, endMarker=null, currentPosition=null, gpsWatch=null, navSteps=[], spokenStep=-1, navActive=false, followMode=true, userMarker=null;
